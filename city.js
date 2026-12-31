@@ -2629,8 +2629,18 @@ const pins = sites.map(([name, a, b, d, c], i) => {
   }
   if (i === 3) {
     n.className = "mt-pin mt-tour";
-    n.innerHTML =
-      '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M9 17C8 14 4 12 4 8.5a8 7 0 1 1 16 0c0 3.5-4 5.5-5 8.5Zm0 2h6l-1 3h-4zM12 1.5c-4 3-4 9-1 15m1-15c4 3 4 9 1 15"/></svg><span>Tour my work</span><b aria-hidden="true">↗</b>';
+    n.innerHTML = `
+      <svg class="tour-balloon" aria-hidden="true" viewBox="0 0 28 32">
+        <g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+          <path fill="#fff2cf" d="M10 24C8 20 2 16 2 11a12 10 0 1 1 24 0c0 5-6 9-8 13Z"/>
+          <path fill="#f05231" d="M12 24C11 20 7 15 7 10 7-2 21-2 21 10c0 5-4 10-5 14Z"/>
+          <path fill="#7d3e2e" d="M10 26h8l-1 5h-6Z"/>
+        </g>
+        <circle cx="14" cy="11" r="4.6" fill="currentColor"/>
+        <path fill="#fff8e3" d="M12.6 8.7v4.6l3.7-2.3Z"/>
+      </svg>
+      <span>Tour my work</span>
+      <svg class="tour-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`;
     n.setAttribute("aria-label", "Tour my work by balloon");
   }
   n.onclick = () => open(i);
@@ -3219,7 +3229,7 @@ function takeSeat(b, focus = false) {
   } else walkTo(foot.x, foot.y);
   route.push(foot);
   if (focus) target = { x: b.x, y: b.y - 20, z: clamp(2.85 / scale, 1.2, 4) };
-  statusButton("Cancel walk");
+  statusButton("Cancel run");
 }
 function stand() {
   if (destination) cancelRoute();
@@ -3483,8 +3493,8 @@ function advancePlayer(dt) {
   const frameTime=dt;
   let moved = 0;
   if(!route.length)player.run=false;
-  // Sprint to the basket or counter, then let boarding or pickup take over.
-  const approaching=flight?.phase==="walk" || visit?.phase==="walk";
+  // Only sprint on the approach. Sitting, boarding and pickup have their own poses.
+  const approaching=!!destination || flight?.phase==="walk" || visit?.phase==="walk";
   const strolling=!approaching && avatar.drink?.strolling;
   const walkSpeed=strolling?44:84;
   const runSpeed=138;
@@ -3862,10 +3872,6 @@ function render(ms) {
   followMarker(player.x * s + dx, player.y * s + dy, s);
   hearSquare(dt);
   updateMini();
-  const activeViewMoved =
-    Math.abs(current.x) > 45 ||
-    Math.abs(current.y - 58) > 46 ||
-    Math.abs(current.z - 1) > 0.15;
   pins.forEach((n, i) => {
     let b = builds[i],
       x = b.x * s + dx,
@@ -3892,22 +3898,19 @@ function render(ms) {
       return;
     }
     if (i === 3) {
-      const anchored =
-        x > (w > 700 ? 148 : 88) && x < w - 88 && y > 124 && y < h - 86;
-      const invite = !hasFlown && !activeViewMoved;
-      setHidden(
-        n,
-        !!focusGroup || !!friend || active !== -1 || (!anchored && !invite),
-      );
+      // Keep the tour available after panning and after the first flight.
+      // Dock it beside the controls when the balloon is out of view.
+      const anchored = w > 700 && x > 160 && x < w - 100 &&
+        y > 124 && y < h - 86 && (x < w - 295 || y < h - 245);
+      setHidden(n, !!focusGroup || !!friend || active !== -1 || !!visit || coffee.open);
       if (!n.hidden) {
-        n.classList.toggle("invite", invite);
         n.classList.toggle("edge", !anchored);
         n.classList.toggle("over", hover === i);
-        position(
-          n,
-          anchored ? x : w > 700 ? 157 : 89,
-          anchored ? y : w > 700 ? 124 : h - (w < 306 ? 124 : 67),
-        );
+        if (anchored) position(n, x, y);
+        else if (n.mapX != null) {
+          n.style.left = n.style.top = "";
+          n.mapX = n.mapY = null;
+        }
       }
       return;
     }

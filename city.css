@@ -1578,26 +1578,41 @@ body:has(#mahdi-town[data-render="light"]) dialog::backdrop {
   #mahdi-town .mt-contact svg { width: 16px; height: 16px; }
 }
 #mahdi-town .mt-pin.mt-tour {
-  min-height: 40px;
-  padding: 8px 13px;
-  border-radius: 22px;
-  color: #fffaf0;
-  background: #282339;
+  --tour-fill: #ffd060;
+  opacity: 1;
+  pointer-events: auto;
+  width: 174px;
+  min-height: 46px;
+  padding: 8px 11px;
+  border-radius: 24px;
+  color: #231b2e;
+  background: var(--tour-fill);
   gap: 7px;
-  letter-spacing: -.15px;
-  font: 650 13px/18px system-ui, sans-serif;
-  box-shadow: 0 0 0 1.5px #fff3d4,0 6px 16px #2b173a40;
+  letter-spacing: -.25px;
+  font: 750 14px/20px system-ui, sans-serif;
+  box-shadow: 0 0 0 2px #fff9e8, 0 3px 0 2px #402a2f55, 0 6px 15px #26193342;
 }
-#mahdi-town .mt-tour.invite {opacity:1;pointer-events:auto}
-#mahdi-town .mt-tour svg {color:#ffb36a;width:19px;height:19px}
-#mahdi-town .mt-tour b {color:#ffe7c0;font-size:15px}
-#mahdi-town .mt-tour:after {border-top-color:#282339}
-#mahdi-town .mt-tour:before,#mahdi-town .mt-tour.edge:after {display:none}
-#mahdi-town .mt-tour:hover {background:#3d3049}
-@media (prefers-reduced-motion:no-preference){
-  #mahdi-town .mt-tour.invite:not(.edge):not(:hover){animation: invite-float 2.8s ease-in-out 3}
+#mahdi-town .mt-tour .tour-balloon { width: 24px; height: 28px; }
+#mahdi-town .mt-tour .tour-arrow { width: 17px; height: 17px; stroke-width: 2.5; }
+#mahdi-town .mt-pin.mt-tour:after { border-top-color: var(--tour-fill); }
+#mahdi-town .mt-tour:before, #mahdi-town .mt-tour.edge:after { display: none; }
+#mahdi-town .mt-tour:is(:hover,.over,:focus-visible) { --tour-fill: #ffe299; }
+#mahdi-town .mt-pin.mt-tour.edge {
+  inset: auto auto 20px 84px;
+  transform: none;
 }
-@keyframes invite-float {50%{translate:0 -5px}}
+@container (max-width:700px) {
+  #mahdi-town .mt-pin.mt-tour.edge { left: 12px; bottom: 67px; width: 162px; padding: 8px; gap: 5px; }
+}
+@container (max-width:316px) {
+  #mahdi-town .mt-pin.mt-tour.edge { bottom: 122px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #mahdi-town .mt-tour .tour-balloon { animation: invite-float 2.6s ease-in-out 3; }
+  #mahdi-town .mt-tour .tour-arrow { transition: transform .2s; }
+  #mahdi-town .mt-tour:hover .tour-arrow { transform: translateX(2px); }
+}
+@keyframes invite-float { 50% { transform: translateY(-3px) rotate(6deg); } }
 #mahdi-town .mt-exit:not([hidden]) {
  position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:11;display:flex;align-items:center;gap:8px;cursor:pointer;
  padding:12px 17px;border-radius:22px;background:#1f1b30df;color:#fff9ed;
