@@ -632,7 +632,7 @@ function renderBalloon() {
     const transferBend = boarding ? pose.bend : transfer ? sin(pi * f.p) ** 2 : 0;
     paintTraveler(
       C,
-      { ...avatar, gait: undefined, stepLength: undefined, run: 0, rail: boarding ? pose.rail : transfer ? 1 - smooth(Math.min(f.p * 3, 1)) : 1 },
+      { ...avatar, gait: undefined, stepLength: undefined, launch: 0, run: 0, rail: boarding ? pose.rail : transfer ? 1 - smooth(Math.min(f.p * 3, 1)) : 1 },
       boarding ? pose.stride : 0,
       t,
       transferBend,
@@ -3462,13 +3462,19 @@ function advancePlayer(dt) {
   const frameTime=dt;
   let moved = 0;
   if(!route.length)player.run=false;
-  const sprint=player.run?1:0;
-  avatar.run=(avatar.run||0)+(sprint-(avatar.run||0))*(1-Math.exp(-dt*9));
   const guided=flight?.phase==="walk"||visit?.phase==="walk";
   const strolling=avatar.drink?.strolling;
-  const walkSpeed=guided?46:strolling?44:60;
-  const baseSpeed=walkSpeed+(82-walkSpeed)*avatar.run;
-  const acceleration=245+65*avatar.run;
+  const automatic=guided||strolling;
+  const walkSpeed=guided?46:strolling?44:84;
+  const runSpeed=138;
+  const sprint=player.run && !automatic;
+  // The second tap keeps the first step. Load the legs, then push off
+  // and open the stride without restarting the walking cycle.
+  const launchTime=sprint ? Math.min(.36,(player.sprintTime||0)+dt) : 0;
+  const drive=smooth(clamp((launchTime-.06)/.27,0,1));
+  const baseSpeed=walkSpeed+(runSpeed-walkSpeed)*drive;
+  const acceleration=automatic?245:365+145*drive;
+  const braking=automatic?255:460;
   // Carry the unused portion of a frame into the next segment. A grid
   // corner must not introduce a one-frame pause or reset the walking cycle.
   while (dt > 0 && route.length) {
@@ -3486,13 +3492,15 @@ function advancePlayer(dt) {
     const goal=guided?(visit?counter:flight.from):null;
     const far=guided?smooth(clamp((Math.hypot(player.x-goal.x,player.y-goal.y)-84)/380,0,1)):0;
     // Keep the original peak speed on time-compressed tour approaches.
-    const pace=baseSpeed+(113.9-walkSpeed)*far*(1-avatar.run);
+    const pace=baseSpeed+(113.9-walkSpeed)*far;
     const remain=route.length<=4?route.reduce((sum,b,i)=>{
       const prev=route[i-1]||player;
       return sum+Math.hypot(b.x-prev.x,(b.y-prev.y)/k);
     },0):Infinity;
-    const desired=Math.min(pace,Math.sqrt(2*255*remain)+3);
     const speed0=player.speed||0;
+    // Retargeting a run with a single tap should ease back into a walk.
+    const cruise=automatic?pace:Math.max(pace,speed0-dt*braking);
+    const desired=Math.min(cruise,Math.sqrt(2*braking*remain)+3);
     let speed=Math.min(desired,speed0+dt*acceleration)/spatial;
     if(strolling) speed=Math.min(speed,walkSpeed/spatial);
     if (a.gate != null) {
@@ -3516,16 +3524,25 @@ function advancePlayer(dt) {
     if (len - distance < 0.001) route.shift();
   }
   if(!moved)player.speed=0;
+  player.sprintTime=moved ? launchTime : 0;
+  const load=smooth(Math.min(launchTime/.095,1));
+  const push=1-smooth(clamp((launchTime-.095)/.265,0,1));
+  avatar.launch=moved && sprint && running.motion && !reduced
+    ? load*push*Math.min(1,player.speed/30)
+    : (avatar.launch||0)*Math.exp(-frameTime*24);
+  // Relax the running pose as actual ground speed drops near the goal.
+  const targetRun=automatic?0:clamp((player.speed-walkSpeed)/(runSpeed-walkSpeed),0,1);
+  avatar.run=Math.max(targetRun,(avatar.run||0)*Math.exp(-frameTime*12));
   const amplitude=moved?Math.min(1,player.speed/27):0;
   avatar.gait=(avatar.gait||0)+(amplitude-(avatar.gait||0))*(1-Math.exp(-frameTime*19));
   if(!moved && avatar.gait<.008){avatar.gait=0;player.step=0;}
   // Do not foot-slide on the ground. Limit cadence on distant time-compressed paths.
   // Match the foot's planted travel to the actual ground distance per step.
-  const stride=guided||strolling ? 10.6 : 12.5;
-  const length=stride+(17.2-stride)*avatar.run;
+  const stride=automatic ? 10.6 : 16;
+  const length=stride+(24-stride)*avatar.run;
   avatar.stepLength=length;
-  const walkCadence=guided||strolling ? 4.5 : 4.9;
-  const cadenceLimit=walkCadence+(5.45-walkCadence)*avatar.run;
+  const walkCadence=automatic ? 4.5 : 5.35;
+  const cadenceLimit=walkCadence+(5.9-walkCadence)*avatar.run;
   player.step=((player.step||0)+Math.min(moved/length,frameTime*cadenceLimit)*Math.PI)%(Math.PI*2);
   return moved > 0;
 }

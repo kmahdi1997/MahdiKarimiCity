@@ -63,8 +63,10 @@ export function travelerPose(model, step = 0, bend = 0) {
   const gait=(model.gait??(step?1:0))*(1-sit);
   const run=(model.run||0)*gait;
   const swing=sin(step)*gait;
-  const lean=run*2.35;
-  const hip=-15.3 + .82*gait - (1+1.9*run)*cos(step)**2*gait + sit*4.15 + 5*bend;
+  // Transfer weight forward while the supporting foot stays planted.
+  const load=(model.launch||0)*(1-sit);
+  const lean=run*2.35 + 2.7*load;
+  const hip=-15.3 + .82*gait - (1+1.9*run)*cos(step)**2*gait + sit*4.15 + 5*bend + 2.1*load;
   const project = (right, ahead, height) => [
     right * c + ahead * s,
     height + 0.39 * (ahead * c - right * s),
@@ -74,7 +76,7 @@ export function travelerPose(model, step = 0, bend = 0) {
     // swing it clears the surface and passes under the flexed knee.
     const stride=d*swing;
     const phase=Math.atan2(d*sin(step),-d*cos(step))/PI;
-    const stance=.54-.205*run;
+    const stance=model.stepLength>=16 ? .475-.185*run : .54-.205*run;
     const swingPhase=(1-abs(phase))/(1-stance);
     const lift=swingPhase<1?Math.cos(swingPhase*PI/2)**2*gait:0;
     const reach=stance*(model.stepLength ?? (9.6+7.6*run))/(.93*.79);
@@ -82,13 +84,13 @@ export function travelerPose(model, step = 0, bend = 0) {
       Math.sign(phase)*sin(swingPhase*PI/2));
     const ankle=project(d*3,travel-3.1*run*lift+sit*15.3,
       -1.9-(2.85+4.4*run)*lift-bend*(3+d*1.6));
-    const knee=project(d*3,travel*.49+lift*(3.25+3.3*run)+sit*11.1+3.1*bend,
-      -8.25-1.6*lift-2.45*run*lift-sit*2.7-bend*d);
+    const knee=project(d*3,travel*.49+lift*(3.25+3.3*run)+sit*11.1+3.1*bend+2.6*load,
+      -8.25-1.6*lift-2.45*run*lift-sit*2.7-bend*d+.8*load);
     const shoulder=project(d*5.45,lean-.78*stride,hip-10.4);
     const elbow=project(d*(7.1+bend*3),lean-1.1-(2.7+2.35*run)*stride+2*sit,
       hip-4.9-bend*4-.88*run);
     const palm=project(d*(7.85-4.1*sit+3*bend),lean+1.85+2.5*run-(5.8+1.7*run)*stride+sit*6.8,
-      hip-.45-abs(stride)*1.6-sit*2.6-bend*8-run*(5.2-2.5*stride));
+      hip-.45-abs(stride)*1.6-sit*2.6-bend*8-run*(5.2-2.5*stride)-load*(2.2-1.4*stride));
     if(model.receiving && d===-1 && !model.drink){
       const blend=model.receiving;
       const wrist=project(-7.5,9.6,hip-9.7);
