@@ -2617,6 +2617,16 @@ const pins = sites.map(([name, a, b, d, c], i) => {
   n.className = i === 4 ? "mt-pin campus-pin" : "mt-pin";
   n.style.setProperty("--mark", c);
   n.innerHTML = "<i></i>" + name;
+  if (i === 2) {
+    n.classList.add("mt-contact");
+    n.setAttribute("aria-label", "Email & socials · Contact Mahdi");
+    const icons = document.createElement("span");
+    for (const domain of ["dribbble.com", "linkedin.com"]) {
+      const icon = document.querySelector(`.mt-profiles a[href*="${domain}"] svg`);
+      if (icon) icons.append(icon.cloneNode(true));
+    }
+    n.replaceChildren(icons, "Email & socials");
+  }
   if (i === 3) {
     n.className = "mt-pin mt-tour";
     n.innerHTML =
@@ -3866,6 +3876,27 @@ function render(ms) {
     let b = builds[i],
       x = b.x * s + dx,
       y = (b.y - sites[i][3] * layout[i][2]) * s + dy;
+    if (i === 2) {
+      // Point to the envelope's wing, clear of the roof and the mobile toolbar.
+      const edge = w > 700 ? 74 : 6;
+      const width = w <= 380 ? 124 : 144;
+      const seal = (b.o.top + 34) * s + dy;
+      const top = w > 700 ? 22 : 79;
+      const center = Math.max(top, seal);
+      // On short screens the toolbar can cover the envelope. Follow the eave instead.
+      const offset = 73 * s + 10 + Math.min(38 * s, (center - seal) * 1.5);
+      const flip = x + offset + width > w - 6;
+      const anchor = x + (flip ? -offset : offset);
+      setHidden(n, !!focusGroup || !!friend || active !== -1 ||
+        x < edge || x > w || (flip && anchor < edge + width) ||
+        b.o.bottom * s + dy < top + 12 || center > h - (w > 700 ? 65 : 110));
+      if (!n.hidden) {
+        n.classList.toggle("flip", flip);
+        n.classList.toggle("over", hover === i);
+        position(n, anchor, center);
+      }
+      return;
+    }
     if (i === 3) {
       const anchored =
         x > (w > 700 ? 148 : 88) && x < w - 88 && y > 124 && y < h - 86;
@@ -3886,7 +3917,7 @@ function render(ms) {
       }
       return;
     }
-    let width = i === 1 || i === 2 ? 56 : i === 4 ? 48 : 40;
+    let width = i === 1 ? 56 : i === 4 ? 48 : 40;
     if (i === 0 && x < 245 + width && y < 105 && y > -10)
       y = (b.y + 84) * s + dy;
     if (i === 1 && y < 95 && y > -20) y = (b.y + 83) * s + dy;

@@ -1543,6 +1543,40 @@ body:has(#mahdi-town[data-render="light"]) dialog::backdrop {
     padding: 8px;
   }
 }
+#mahdi-town .mt-pin.mt-contact {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%);
+  width: 144px;
+  padding: 6px 0;
+  gap: 7px;
+  border-radius: 16px;
+  font: 650 12px/18px system-ui, sans-serif;
+  box-shadow: 0 1px 2px #241a3040, 0 4px 12px #22182c26;
+  transition: background .16s, color .16s;
+}
+#mahdi-town .mt-contact.flip { transform: translate(-100%,-50%); }
+#mahdi-town .mt-pin.mt-contact:after {
+  top: calc(50% - 5px);
+  left: -5px;
+  border: 0;
+  width: 9px;
+  height: 10px;
+  background: inherit;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  filter: none;
+}
+#mahdi-town .mt-contact.flip:after { left: auto; right: -5px; transform: scaleX(-1); }
+#mahdi-town .mt-contact span { display: flex; }
+#mahdi-town .mt-contact svg {
+  border-radius: 50%;
+  outline: 1.5px solid var(--cream);
+}
+#mahdi-town .mt-contact svg + svg { margin-left: -4px; }
+@container (max-width:380px) {
+  #mahdi-town .mt-pin.mt-contact { width: 124px; font-size: 11px; gap: 5px; }
+  #mahdi-town .mt-contact svg { width: 16px; height: 16px; }
+}
 #mahdi-town .mt-pin.mt-tour {
   min-height: 40px;
   padding: 8px 13px;
