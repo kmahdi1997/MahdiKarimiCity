@@ -1,6 +1,6 @@
 # Mahdi’s City
 
-[Explore the city](https://kmahdi1997.github.io/mahdikarimi/)
+[Explore the city](https://kmahdi1997.github.io/MahdiKarimiCity/)
 
 An interactive portfolio by Mahdi Karimi. Walk around the neighborhood, explore design projects, or take a guided balloon tour. Tap a path to walk or double-tap to run.
 
