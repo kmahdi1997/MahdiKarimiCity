@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Mahdi Karimi · Product Designer</title>
+    <link rel="icon" href="./mahdi.jpg" />
+    <link rel="stylesheet" href="./city.css" />
+    <link rel="modulepreload" href="./balloon.js" />
+    <link rel="modulepreload" href="./gestures.js" />
+    <link rel="modulepreload" href="./traffic.js" />
+    <link rel="modulepreload" href="./geography.js" />
+    <link rel="modulepreload" href="./map/scene.js" />
+    <script type="module" src="./city.js"></script>
+  </head>
+  <body>
+    <div id="mahdi-town" dir="ltr" aria-label="Mahdi’s City">
+      <nav class="mt-card mt-paper" aria-label="Portfolio">
+        <button
+          class="mt-bio"
+          title="About Mahdi Karimi"
+          aria-haspopup="dialog"
+        >
+          <img src="./mahdi.jpg" width="42" height="42" alt="" /><span
+            ><b>Mahdi Karimi</b><small>Product Designer</small></span
+          >
+        </button>
+        <button
+          class="mt-work"
+          aria-label="Portfolio"
+          title="Portfolio"
+          aria-haspopup="dialog"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 7h16q1 0 1 1v11H3V8q0-1 1-1ZM8 7V4h8v3M3 11q9 5 18 0M12 12v3"
+            /></svg
+          ><span>Portfolio</span>
+        </button>
+        <a
+          class="cv"
+          title="Download résumé"
+          href="./mahdi-karimi.pdf"
+          target="_blank"
+          rel="noopener"
+          aria-label="Résumé PDF, opens in new tab"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 4h10l4 4v13H5ZM14 4v5h5M9 13h6m-6 4h4" /></svg
+          ><span>Résumé ↗</span></a
+        >
+      </nav>
+      <canvas
+        id="mt-world"
+        aria-label="An interactive isometric portfolio city"
+      ></canvas>
+      <div class="mt-pins"></div>
+      <button class="mt-exit" type="button" hidden><span aria-hidden="true">×</span> Exit tour</button>
+      <div class="mt-player" aria-hidden="true" hidden></div>
+      <audio id="square-audio" preload="none" src="./square.mp3" loop></audio>
+      <button
+        class="village-map"
+        aria-label="Town map"
+        title="Select a location on the map"
+      >
+        <canvas aria-hidden="true" width="424" height="282"></canvas>
+      </button>
+      <div class="mt-tips"></div>
+      <div class="mt-sky mt-paper">
+        <button
+          id="guitar-sound"
+          aria-pressed="false"
+          aria-label="Street guitar sound"
+          title="Listen to street guitar"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 9h4l5-4v14l-5-4H3Z" />
+            <path class="off" d="M16 10l5 5m0-5-5 5" />
+            <path class="on" d="M16 9q3 3 0 6M19 6q6 6 0 12" />
+          </svg>
+        </button>
+        <button title="Evening" aria-label="Night lighting" data-mode="night">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+          </svg></button
+        ><button title="Daylight" aria-label="Day lighting" data-mode="day">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"
+            />
+          </svg>
+        </button>
+      </div>
+      <button
+        class="mt-index"
+        aria-haspopup="dialog"
+        aria-controls="guide"
+        aria-label="City guide"
+        title="City guide"
+      >
+        <svg viewBox="0 0 40 44" aria-hidden="true">
+          <path
+            stroke="#cb8246"
+            stroke-width="5"
+            stroke-linecap="round"
+            d="M20 5V40"
+          />
+          <path d="M3 5h28l7 6-7 6H3Z" fill="#ffd076" />
+          <path fill="#f9834c" d="M36 21H9l-7 6 7 6h27Z" />
+          <path stroke-width="2" stroke="#70402a" d="M9 11H28M12 27H30" /></svg
+        ><span>City guide</span>
+      </button>
+      <button id="activity" hidden></button>
+      <div class="mt-zoom mt-paper">
+        <button id="pause" aria-label="Pause city motion"></button>
+        <button aria-label="Zoom out" data-step="-1">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+          </svg></button
+        ><button aria-label="Center the city" data-step="0">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5M10 12h4m-2-2v4" />
+          </svg></button
+        ><button aria-label="Zoom in" data-step="1">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14M12 5v14" />
+          </svg>
+        </button>
+      </div>
+
+      <button
+        class="mt-meet mt-paper"
+        aria-label="Meet city characters"
+        title="Meet city characters"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 4h13v10H8l-5 4ZM19 9h2v12l-5-4h-5" /></svg
+        ><span>Characters</span>
+      </button>
+      <section
+        class="mt-talk mt-paper"
+        hidden
+        dir="rtl"
+        aria-label="گفت‌وگو با اهالی شهر"
+      >
+        <header>
+          <canvas width="96" height="96"></canvas>
+          <div><b></b><small></small></div>
+          <button aria-label="پایان گفت‌وگو">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 5l14 14m0-14L5 19" />
+            </svg>
+          </button>
+        </header>
+        <div class="mt-lines" aria-live="polite"></div>
+        <div class="mt-choices"></div>
+      </section>
+      <section class="mt-project mt-paper" hidden aria-live="polite">
+        <div class="mt-shot">
+          <canvas width="360" height="195"></canvas
+          ><button class="mt-close" aria-label="Back to city">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 5l14 14m0-14L5 19" />
+            </svg>
+          </button>
+        </div>
+        <div class="mt-copy">
+          <small></small>
+          <h2></h2>
+          <p></p>
+          <div class="mt-related"></div>
+          <nav class="mt-profiles" aria-label="Contact and profiles" hidden>
+            <a class="mt-email" href="mailto:kmahdi1997@gmail.com">
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="9" fill="#d84761" />
+                <rect
+                  x="5.5"
+                  y="8.5"
+                  width="21"
+                  height="15"
+                  rx="2.5"
+                  fill="#fffdf4"
+                />
+                <path
+                  d="M6 10l10 8 10-8"
+                  stroke="#d84761"
+                  fill="none"
+                  stroke-width="1.8"
+                />
+              </svg>
+              kmahdi1997@gmail.com
+            </a>
+            <a
+              href="./mahdi-karimi.pdf"
+              target="_blank"
+              rel="noopener"
+              class="mt-resume"
+              aria-label="Résumé PDF, opens in new tab"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h4" />
+              </svg>
+              Résumé PDF
+            </a>
+            <button type="button" class="mt-career" aria-haspopup="dialog">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <rect x="2" y="7" width="20" height="14" rx="3" />
+                <path
+                  d="M8 7V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M2 12q10 5 20 0M12 13v3"
+                />
+              </svg>
+              Experience
+            </button>
+            <a
+              href="https://dribbble.com/MahdiKarimi"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="9" fill="#ed4289" />
+                <g
+                  stroke="white"
+                  fill="none"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                >
+                  <circle cx="16" cy="16" r="11" />
+                  <path
+                    d="M10 7Q18 14 21 25M5 14Q16 15 24 9M8 23Q15 14 26 18"
+                  />
+                </g>
+              </svg>
+              Dribbble
+            </a>
+            <a
+              href="https://www.behance.net/gallery/194665727/Poolex-Personal-Financial-Management"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Behance · Poolex case study"
+            >
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="9" fill="#155bfa" />
+                <path
+                  transform="translate(16 16) scale(.52)"
+                  fill-rule="evenodd"
+                  fill="white"
+                  d="M-22 -13 H-10 C0 -13 2 -4 -4 -1 C4 2 1 13 -9 13 H-22 Z M-16 -8 V-3 H-10 C-6 -3 -6 -8 -10 -8 Z M-16 2 V8 H-10 C-4 8 -4 2 -10 2 Z M21 5 H8 C9 10 14 10 16 7 H21 C18 17 2 15 2 3 C2 -11 23 -11 21 5 Z M8 1 H16 C15 -4 9 -4 8 1 Z M5 -13h13v3H5Z"
+                />
+              </svg>
+              Behance
+            </a>
+            <a
+              href="https://medium.com/@kmahdi1997"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="9" fill="#202034" />
+                <g fill="white">
+                  <circle cx="10.6" cy="16" r="6.1" />
+                  <ellipse cx="21" cy="16" rx="3" ry="5.8" />
+                  <ellipse cx="26.4" cy="16" rx="1.1" ry="5.2" />
+                </g>
+              </svg>
+              Medium
+            </a>
+            <a
+              href="https://www.linkedin.com/in/kmahdi1997/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="9" fill="#0969ba" />
+                <g transform="translate(16 16) scale(.54)" fill="white">
+                  <circle cx="-13" cy="-13" r="4.7" />
+                  <path
+                    d="M-17 -5h8v22h-8Z M-4 -5 H3 V-2 C8 -10 19 -7 19 4 V17 H11 V5 C11 -1 4 -1 4 5 V17 H-4Z"
+                  />
+                </g>
+              </svg>
+              LinkedIn
+            </a>
+          </nav>
+          <a class="detail-link" target="_blank" rel="noopener"></a>
+          <div class="mt-end">
+            <span></span
+            ><button aria-label="Next location">
+              <b class="mt-next-label">Next</b>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-7-7 7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <dialog id="coffee" lang="fa" dir="rtl" aria-labelledby="coffee-title">
+      <button class="coffee-close" type="button" aria-label="بستن">×</button>
+      <h2 id="coffee-title">نوش جان!</h2>
+      <p>این قهوه مهمون من.<br>خوشحالم که به شهرم سر زدی.</p>
+      <button class="coffee-invite" type="button" aria-controls="coffee-gift">منم دوست دارم مهدی رو مهمون کنم</button>
+      <div class="coffee-details" id="coffee-gift" hidden>
+        <small>شماره کارت</small>
+        <bdi dir="ltr"></bdi>
+        <button type="button" class="coffee-copy">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 2"/></svg>
+          <span aria-live="polite">کپی شماره کارت</span>
+        </button>
+        <div role="status"></div>
+        <button class="coffee-back" type="button">برگردیم به شهر</button>
+      </div>
+    </dialog>
+
+    <dialog id="guide" aria-labelledby="guide-title">
+      <div class="maphead">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 640 120"
+          preserveAspectRatio="xMaxYMid slice"
+        >
+          <g fill="#ffefc9" stroke="#fbe1ad" stroke-width="2">
+            <path
+              d="M253 24 359-29 446 15 340 67Z M357 78 463 25 525 56 419 109Z M483 15 561-24 624 7 546 46Z M438 119 544 66 616 102 510 155Z M564 56 646 15 717 51 635 92Z"
+            />
+          </g>
+          <path
+            d="M252 95 361 40 458 88 573 30"
+            fill="none"
+            stroke="#ec6234"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="5"
+            class="trail"
+          />
+          <g stroke="#fff9df" stroke-width="4" fill="#ec6234">
+            <circle cx="361" cy="40" r="7" />
+            <circle cx="458" cy="88" r="7" />
+          </g>
+          <g class="locator">
+            <ellipse cx="573" cy="30" rx="14" ry="5" fill="#c7532e55" />
+            <path d="M573 30Q546 4 573 0Q600 4 573 30" fill="#de4529" />
+            <circle cx="573" cy="10" r="5" fill="#fffdf3" />
+          </g>
+        </svg>
+        <div>
+          <small>MAHDI’S CITY</small>
+          <h2 id="guide-title">City guide</h2>
+        </div>
+        <button class="dismiss" aria-label="Close guide" autofocus>×</button>
+      </div>
+      <nav aria-label="Guide sections">
+        <button data-list="explore">Landmarks</button
+        ><button data-list="work">Projects</button
+        ><button data-list="life">Things to do</button>
+      </nav>
+      <div class="destinations"></div>
+      <footer>
+        Drag to explore · Tap to walk · Double-tap to run · Tap a bench to sit
+      </footer>
+    </dialog>
+
+    <dialog id="portfolio" aria-labelledby="name">
+      <header>
+        <img width="66" height="66" src="./mahdi.jpg" alt="" />
+        <div>
+          <h1 id="name">Mahdi Karimi</h1>
+          <span>Product Designer · Qom, Iran</span>
+        </div>
+        <button id="dismiss" aria-label="Close portfolio" autofocus>×</button>
+      </header>
+      <div class="intro">
+        <p>
+          I design financial tools that help people compare brokers, test
+          trading strategies and understand their money. I also build design
+          systems and use AI in my daily workflow.
+        </p>
+        <nav aria-label="Get in touch">
+          <a href="mailto:kmahdi1997@gmail.com">Email me ↗</a
+          ><a
+            href="https://www.linkedin.com/in/kmahdi1997/"
+            target="_blank"
+            rel="noopener"
+            >LinkedIn ↗</a
+          ><a href="./mahdi-karimi.pdf" target="_blank" rel="noopener"
+            >Résumé PDF ↗</a
+          >
+        </nav>
+      </div>
+      <nav id="sections" aria-label="Portfolio sections">
+        <button aria-controls="work">Selected work</button
+        ><button aria-controls="career">Experience</button
+        ><button aria-controls="lab">Lab</button>
+      </nav>
+      <section id="work" aria-label="Selected work">
+        <article>
+          <i class="kb">K</i>
+          <div>
+            <h2>Kodam Broker</h2>
+            <p>
+              I built a design system from scratch and used session recordings
+              to spot where visitors got stuck comparing brokers.
+            </p>
+            <a
+              href="https://kodambroker.com/best-brokers-bonus/"
+              target="_blank"
+              rel="noopener"
+              >Live product ↗</a
+            >
+          </div>
+        </article>
+        <article>
+          <i class="bt">▶</i>
+          <div>
+            <h2>BackTest · Kodam Broker</h2>
+            <p>
+              Traders were missing the replay action inside a menu. I moved it
+              onto the card and paired a green play button with the completed
+              status.
+            </p>
+          </div>
+        </article>
+        <article>
+          <i class="px">P</i>
+          <div>
+            <h2>Poolex</h2>
+            <p>
+              I interviewed users about managing personal finances, prototyped a
+              budgeting app and tested the flows in Maze.
+            </p>
+            <a
+              href="https://www.behance.net/gallery/194665727/Poolex-Personal-Financial-Management"
+              target="_blank"
+              rel="noopener"
+              >Read case study ↗</a
+            >
+          </div>
+        </article>
+      </section>
+      <section id="career" aria-label="Experience" hidden>
+        <article>
+          <div>
+            <h2>Kodam Broker</h2>
+            <p>
+              Product Designer · Design systems, usability and developer
+              handoff.
+            </p>
+          </div>
+          <time>Jul 2026 – Present</time>
+        </article>
+        <article>
+          <div>
+            <h2>LuxTrip</h2>
+            <p>Travel search, service pages and embassy information.</p>
+          </div>
+          <time>Dec 2025 – Jan 2026</time>
+        </article>
+        <article>
+          <div>
+            <h2>Chocologo</h2>
+            <p>E-commerce redesign.</p>
+          </div>
+          <time>Mar – Apr 2025</time>
+        </article>
+        <article>
+          <div>
+            <h2>Kahroba</h2>
+            <p>Information architecture for technical content.</p>
+          </div>
+          <time>Jun – Jul 2024</time>
+        </article>
+        <article>
+          <div>
+            <h2>Mobasher</h2>
+            <p>Navigation and wayfinding.</p>
+          </div>
+          <time>Apr – May 2024</time>
+        </article>
+        <article>
+          <div>
+            <h2>Risloo</h2>
+            <p>Design internship · Heuristic evaluations.</p>
+          </div>
+          <time>Sep 2023 – Apr 2024</time>
+        </article>
+      </section>
+      <section id="lab" aria-label="Lab" hidden>
+        <article>
+          <i class="mo">◩</i>
+          <div>
+            <h2>Motion design</h2>
+            <p>Interaction studies and animation reels · Coming soon</p>
+          </div>
+        </article>
+        <article>
+          <i class="ai">✦</i>
+          <div>
+            <h2>AI skills</h2>
+            <p>Custom tools for my design workflow · Coming soon</p>
+          </div>
+        </article>
+      </section>
+    </dialog>
+  </body>
+</html>
