@@ -3483,12 +3483,14 @@ function advancePlayer(dt) {
   const frameTime=dt;
   let moved = 0;
   if(!route.length)player.run=false;
-  const guided=flight?.phase==="walk"||visit?.phase==="walk";
+  // Run only for the approach. The stairs have their own footfall animation.
+  const toBalloon=flight?.phase==="walk";
+  const toCoffee=visit?.phase==="walk";
   const strolling=avatar.drink?.strolling;
-  const automatic=guided||strolling;
-  const walkSpeed=guided?46:strolling?44:84;
+  const automatic=toCoffee||strolling;
+  const walkSpeed=toCoffee?46:strolling?44:84;
   const runSpeed=138;
-  const sprint=player.run && !automatic;
+  const sprint=toBalloon || (player.run && !automatic);
   // The second tap keeps the first step. Load the legs, then push off
   // and open the stride without restarting the walking cycle.
   const launchTime=sprint ? Math.min(.36,(player.sprintTime||0)+dt) : 0;
@@ -3509,10 +3511,8 @@ function advancePlayer(dt) {
     }
     const spatial=Math.hypot(x,y/k)/len;
     // Use projected ground distance for both cadence and speed.
-    // On long guided approaches, compress the distant part of the trip.
-    const goal=guided?(visit?counter:flight.from):null;
-    const far=guided?smooth(clamp((Math.hypot(player.x-goal.x,player.y-goal.y)-84)/380,0,1)):0;
-    // Keep the original peak speed on time-compressed tour approaches.
+    // Only the walk to the coffee counter needs distance-based compression.
+    const far=toCoffee?smooth(clamp((Math.hypot(player.x-counter.x,player.y-counter.y)-84)/380,0,1)):0;
     const pace=baseSpeed+(113.9-walkSpeed)*far;
     const remain=route.length<=4?route.reduce((sum,b,i)=>{
       const prev=route[i-1]||player;
