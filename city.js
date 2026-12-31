@@ -164,6 +164,7 @@ import {
   rink,
 } from "./geography.js";
 import { scene } from "./map/scene.js";
+import { postOffice } from "./post-office.js";
 let C,
   seed = 1;
 const rand = () =>
@@ -322,6 +323,11 @@ const builds = [];
 const factor = currentArt.town.width / 2048,
   fy = currentArt.town.height / scene.height;
 function stamp(g, o, art, x, y, w, h) {
+  if (o.id === 2) {
+    art.postOffice ??= postOffice(art.name === "night", lite ? 2 : 3, k);
+    g.drawImage(art.postOffice, x, y, w, h);
+    return;
+  }
   g.drawImage(art.town, o.u, o.v, o.sw, o.sh, x, y, w, h);
 }
 function drawObject() {
@@ -1947,9 +1953,11 @@ function facade(id, x, y) {
     if (id === 6) shine(-45, -59, 77, 47, "#ffae46", dark * 0.23);
     if (id === 1) construction();
     if (id === 2) {
-      shine(-78, -132, 54, 34, "#ff4a96", 0.27 * dark);
-      shine(-26, -153, 49, 38, "#519bff", 0.24 * dark);
-      shine(-49, 11, 57, 29, "#ffb054", 0.38 * dark);
+      const pulse = reduced ? 0 : Math.pow(.5 + .5*cos(t*2.4),4);
+      shine(-2, -144, 39, 33, "#ff6440", dark*(.17+.18*pulse));
+      shine(-81, -36, 23, 27, "#ffb341", .43*dark);
+      shine(-23, -9, 23, 27, "#ffb341", .43*dark);
+      shine(-56, 26, 58, 23, "#ffb054", .38*dark);
     }
     if (id === 8) neighbor(false, 11);
     if (id === 3) {
@@ -2718,8 +2726,7 @@ function open(id, remember = true, sub = "", stop = id === 3 ? 0 : -1) {
     nextLocation();
     return;
   }
-  let b = builds[id],
-    s = sites[id];
+  const s = sites[id];
   const [title, category, description] = subpages[sub] || [s[0], s[5], s[6]];
   $(".mt-copy small").textContent = category;
   $(".mt-copy h2").textContent = title;
@@ -2768,7 +2775,21 @@ function open(id, remember = true, sub = "", stop = id === 3 ? 0 : -1) {
     };
     related.append(b);
   }
-  let p = $(".mt-shot canvas").getContext("2d");
+  renderBuildingShot(id);
+  const link = $(".detail-link");
+  link.hidden = !s[7] || !!sub;
+  if (s[7]) {
+    link.href = s[7];
+    link.textContent = id === 0 ? "Read case study ↗" : "Visit " + s[0] + " ↗";
+  }
+  panel.hidden = false;
+  look(id);
+  panel.scrollTop = 0;
+  $(".mt-close").focus({ preventScroll: true });
+  if (remember) save();
+}
+function renderBuildingShot(id) {
+  const p = $(".mt-shot canvas").getContext("2d");
   p.fillStyle =
     [
       "#a0c2db",
@@ -2784,7 +2805,7 @@ function open(id, remember = true, sub = "", stop = id === 3 ? 0 : -1) {
     ][id] || "#bdd7d7";
   p.fillRect(0, 0, 360, 195);
   p.imageSmoothingEnabled = true;
-  let sc =
+  const sc =
     (id === 3
       ? 0.67
       : id === 2
@@ -2798,7 +2819,7 @@ function open(id, remember = true, sub = "", stop = id === 3 ? 0 : -1) {
               : 0.84) / layout[id][2];
   buildingPreview(
     p,
-    b.o,
+    builds[id].o,
     180 - 160 * sc,
     (id === 3
       ? 148
@@ -2814,17 +2835,6 @@ function open(id, remember = true, sub = "", stop = id === 3 ? 0 : -1) {
       244 * sc,
     sc,
   );
-  const link = $(".detail-link");
-  link.hidden = !s[7] || !!sub;
-  if (s[7]) {
-    link.href = s[7];
-    link.textContent = id === 0 ? "Read case study ↗" : "Visit " + s[0] + " ↗";
-  }
-  panel.hidden = false;
-  look(id);
-  panel.scrollTop = 0;
-  $(".mt-close").focus({ preventScroll: true });
-  if (remember) save();
 }
 function save() {
   try {
@@ -2851,6 +2861,7 @@ async function chooseLight(key) {
     priorArt = currentArt;
     currentArt = art;
     light(key);
+    if (active === 2 && !panel.hidden) renderBuildingShot(active);
     save();
     previousMarker = "";
     paintAtlas();
