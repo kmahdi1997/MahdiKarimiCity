@@ -6627,7 +6627,7 @@ function guidePage(page) {
         2,
         () => open(2),
       ],
-      ["Coffee to go", "Walk to the coffee stand beside Chocologo.", -21, visitCoffee],
+      ["Coffee to go", "Run to the coffee stand beside Chocologo.", -21, visitCoffee],
     ],
     work: [0, 5, 6, 7, 8, 9].map((i) => [
       sites[i][0],
