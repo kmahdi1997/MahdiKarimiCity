@@ -3483,21 +3483,19 @@ function advancePlayer(dt) {
   const frameTime=dt;
   let moved = 0;
   if(!route.length)player.run=false;
-  // Run only for the approach. The stairs have their own footfall animation.
-  const toBalloon=flight?.phase==="walk";
-  const toCoffee=visit?.phase==="walk";
-  const strolling=avatar.drink?.strolling;
-  const automatic=toCoffee||strolling;
-  const walkSpeed=toCoffee?46:strolling?44:84;
+  // Sprint to the basket or counter, then let boarding or pickup take over.
+  const approaching=flight?.phase==="walk" || visit?.phase==="walk";
+  const strolling=!approaching && avatar.drink?.strolling;
+  const walkSpeed=strolling?44:84;
   const runSpeed=138;
-  const sprint=toBalloon || (player.run && !automatic);
+  const sprint=approaching || (player.run && !strolling);
   // The second tap keeps the first step. Load the legs, then push off
   // and open the stride without restarting the walking cycle.
   const launchTime=sprint ? Math.min(.36,(player.sprintTime||0)+dt) : 0;
   const drive=smooth(clamp((launchTime-.06)/.27,0,1));
   const baseSpeed=walkSpeed+(runSpeed-walkSpeed)*drive;
-  const acceleration=automatic?245:365+145*drive;
-  const braking=automatic?255:460;
+  const acceleration=strolling?245:365+145*drive;
+  const braking=strolling?255:460;
   // Carry the unused portion of a frame into the next segment. A grid
   // corner must not introduce a one-frame pause or reset the walking cycle.
   while (dt > 0 && route.length) {
@@ -3511,16 +3509,13 @@ function advancePlayer(dt) {
     }
     const spatial=Math.hypot(x,y/k)/len;
     // Use projected ground distance for both cadence and speed.
-    // Only the walk to the coffee counter needs distance-based compression.
-    const far=toCoffee?smooth(clamp((Math.hypot(player.x-counter.x,player.y-counter.y)-84)/380,0,1)):0;
-    const pace=baseSpeed+(113.9-walkSpeed)*far;
     const remain=route.length<=4?route.reduce((sum,b,i)=>{
       const prev=route[i-1]||player;
       return sum+Math.hypot(b.x-prev.x,(b.y-prev.y)/k);
     },0):Infinity;
     const speed0=player.speed||0;
     // Retargeting a run with a single tap should ease back into a walk.
-    const cruise=automatic?pace:Math.max(pace,speed0-dt*braking);
+    const cruise=strolling?baseSpeed:Math.max(baseSpeed,speed0-dt*braking);
     const desired=Math.min(cruise,Math.sqrt(2*braking*remain)+3);
     let speed=Math.min(desired,speed0+dt*acceleration)/spatial;
     if(strolling) speed=Math.min(speed,walkSpeed/spatial);
@@ -3552,17 +3547,16 @@ function advancePlayer(dt) {
     ? load*push*Math.min(1,player.speed/30)
     : (avatar.launch||0)*Math.exp(-frameTime*24);
   // Relax the running pose as actual ground speed drops near the goal.
-  const targetRun=automatic?0:clamp((player.speed-walkSpeed)/(runSpeed-walkSpeed),0,1);
+  const targetRun=strolling?0:clamp((player.speed-walkSpeed)/(runSpeed-walkSpeed),0,1);
   avatar.run=Math.max(targetRun,(avatar.run||0)*Math.exp(-frameTime*12));
   const amplitude=moved?Math.min(1,player.speed/27):0;
   avatar.gait=(avatar.gait||0)+(amplitude-(avatar.gait||0))*(1-Math.exp(-frameTime*19));
   if(!moved && avatar.gait<.008){avatar.gait=0;player.step=0;}
-  // Do not foot-slide on the ground. Limit cadence on distant time-compressed paths.
   // Match the foot's planted travel to the actual ground distance per step.
-  const stride=automatic ? 10.6 : 16;
+  const stride=strolling ? 10.6 : 16;
   const length=stride+(24-stride)*avatar.run;
   avatar.stepLength=length;
-  const walkCadence=automatic ? 4.5 : 5.35;
+  const walkCadence=strolling ? 4.5 : 5.35;
   const cadenceLimit=walkCadence+(5.9-walkCadence)*avatar.run;
   player.step=((player.step||0)+Math.min(moved/length,frameTime*cadenceLimit)*Math.PI)%(Math.PI*2);
   return moved > 0;
